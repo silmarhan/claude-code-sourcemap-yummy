@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>零基础读懂 claude-code-sourcemap-yummy</title>
+<style>
+  :root{
+    --bg:#fbfaf7;
+    --fg:#1f1d1a;
+    --muted:#6b6760;
+    --line:#e7e3da;
+    --accent:#c8553d;
+    --accent2:#5b8a72;
+    --code-bg:#f3efe7;
+    --card:#ffffff;
+    --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.04);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.75;font-size:16.5px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px;margin:0 auto;padding:48px 22px 96px}
+  header{border-bottom:1px solid var(--line);padding-bottom:28px;margin-bottom:36px}
+  h1{font-size:30px;margin:0 0 10px;letter-spacing:.5px}
+  h2{font-size:22px;margin:48px 0 14px;padding-left:10px;border-left:4px solid var(--accent)}
+  h3{font-size:18px;margin:28px 0 10px;color:var(--accent2)}
+  h4{font-size:16px;margin:22px 0 8px}
+  p,li{color:#2a2823}
+  .lede{color:var(--muted);font-size:15px}
+  .tag{display:inline-block;background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:999px;margin-right:6px;letter-spacing:.5px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:18px 22px;margin:18px 0;box-shadow:var(--shadow)}
+  .card.tip{border-left:4px solid var(--accent2)}
+  .card.warn{border-left:4px solid var(--accent)}
+  code{background:var(--code-bg);padding:1px 6px;border-radius:4px;
+    font-family:"SF Mono",Menlo,Consolas,monospace;font-size:.92em}
+  pre{background:#2b2926;color:#f3efe7;padding:16px 18px;border-radius:8px;
+    overflow:auto;font-size:13.5px;line-height:1.6}
+  pre code{background:transparent;padding:0;color:inherit}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0}
+  .grid .item{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+  .grid .item b{display:block;color:var(--accent);margin-bottom:4px;font-size:14px}
+  .grid .item span{color:var(--muted);font-size:13.5px}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .meta span{background:#fff;border:1px solid var(--line);
+    padding:3px 10px;border-radius:999px;font-size:12.5px;color:var(--muted)}
+  ul,ol{padding-left:24px}
+  ul li,ol li{margin:6px 0}
+  blockquote{margin:18px 0;padding:12px 18px;background:#fff7ee;
+    border-left:4px solid #d4a04a;color:#5a4a2a;border-radius:0 6px 6px 0}
+  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}
+  th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+  th{background:#f3efe7}
+  .toc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 22px}
+  .toc ol{margin:6px 0;padding-left:22px}
+  .toc a{color:var(--accent);text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+  .step{display:flex;gap:14px;margin:14px 0;align-items:flex-start}
+  .step .n{flex:0 0 32px;height:32px;border-radius:50%;background:var(--accent);
+    color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+  .step .body{flex:1}
+  .step .body b{display:block;margin-bottom:2px}
+  footer{margin-top:60px;padding-top:24px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  hr{border:none;border-top:1px dashed var(--line);margin:32px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="tag">零基础友好</span>
+  <span class="tag" style="background:var(--accent2)">学习指引</span>
+  <h1>把 claude-code-sourcemap-yummy 讲给完全没接触过 Node.js 的人</h1>
+  <p class="lede">这是一份"用大白话"写的导览：先告诉你这个仓库到底是什么、里面装了什么、为什么对学习有价值，然后再告诉你——如果你想学懂"AI 命令行工具"（也就是 harness）的设计思路，应该按什么路线走。</p>
+  <div class="meta">
+    <span>仓库版本：claude-code 2.1.88</span>
+    <span>还原 ts/tsx 文件：约 1884 个</span>
+    <span>工具数：43</span>
+    <span>命令数：101</span>
+  </div>
+</header>
+
+<div class="toc">
+  <b>目录</b>
+  <ol>
+    <li><a href="#s1">一、先用一句话说清这个仓库是什么</a></li>
+    <li><a href="#s2">二、几个先扫盲的概念（看完再读后面就轻松了）</a></li>
+    <li><a href="#s3">三、仓库里到底装了什么？</a></li>
+    <li><a href="#s4">四、什么叫"harness"？为什么大家都在研究它？</a></li>
+    <li><a href="#s5">五、它能给你带来哪些启发</a></li>
+    <li><a href="#s6">六、想学 harness 设计思路？这是我推荐的路线</a></li>
+    <li><a href="#s7">七、给完全零基础的额外提示</a></li>
+  </ol>
+</div>
+
+<h2 id="s1">一、先用一句话说清这个仓库是什么</h2>
+
+<p><b>一句话版本：</b>这个仓库是别人把 Anthropic 官方发布的 <code>claude-code</code> 命令行工具"反编译"回来的源代码，方便我们偷偷学习它是怎么写的。</p>
+
+<p>展开来说：</p>
+<ul>
+  <li>Anthropic（Claude 的母公司）发布了一款叫 <b>Claude Code</b> 的命令行 AI 助手——你在终端里敲一句话，它就能帮你改代码、跑命令、查资料。</li>
+  <li>官方在发布的时候，用打包工具把上千个源文件压缩成了一个 <code>cli.js</code> 大文件（这是 JavaScript 项目常见操作，叫 <i>bundle</i>）。这个大文件人是看不懂的。</li>
+  <li>但发布包里附带了一个叫 <code>cli.js.map</code> 的"<b>source map</b>"文件——这本来是给开发者调试用的，里面藏着每一行压缩代码对应的<b>原始 TypeScript 源码</b>。</li>
+  <li>本仓库的作者写了 <code>extract-sources.js</code> 这个 50 行的小脚本，把 source map 里的 1884 个原始源文件全部还原出来，放进 <code>restored-src/</code> 目录。</li>
+</ul>
+
+<div class="card warn">
+  <b>注意：</b>它是<b>非官方</b>的研究还原版，仅供学习使用。源码版权归 Anthropic 所有，README 里写得很明白。
+</div>
+
+<h2 id="s2">二、几个先扫盲的概念</h2>
+
+<p>如果以下名词你都很陌生，没关系，先记住一句话定义就够了：</p>
+
+<div class="grid">
+  <div class="item"><b>Node.js</b><span>一个让 JavaScript 不止能在浏览器、还能在你电脑命令行运行的"运行时"。装了它，你就能在终端跑 .js 文件。</span></div>
+  <div class="item"><b>npm</b><span>Node.js 自带的"应用商店"。<code>npm install xxx</code> 就像在手机上下载 APP，但下载的是别人写好的代码包。</span></div>
+  <div class="item"><b>TypeScript (ts/tsx)</b><span>给 JavaScript 加了"类型标注"的增强版，更安全、更适合大项目。tsx 就是带 React 写法的 TypeScript。</span></div>
+  <div class="item"><b>CLI</b><span>Command Line Interface，命令行工具。比如 <code>git</code>、<code>npm</code> 都是 CLI。Claude Code 也是。</span></div>
+  <div class="item"><b>React / Ink</b><span>React 是写网页界面的库；Ink 是"在终端里用 React 的写法画界面"的库。Claude Code 用 Ink，所以你在终端看到的彩色对话框其实就是"终端版网页"。</span></div>
+  <div class="item"><b>Source Map</b><span>压缩后代码与原始代码之间的"对照表"。本仓库就是利用这张表把源码还原出来的。</span></div>
+  <div class="item"><b>LLM / 大模型</b><span>Claude、GPT 这类会说话的 AI 模型。本质就是个"输入文字 → 输出文字"的接口。</span></div>
+  <div class="item"><b>Tool / 工具调用</b><span>大模型本身只能输出字。要让它"读文件、改文件、跑命令"，必须靠外面写好的"工具"代码去执行。这堆工具的总集就叫 harness。</span></div>
+</div>
+
+<h2 id="s3">三、仓库里到底装了什么？</h2>
+
+<p>打开仓库根目录你只会看到几样东西：</p>
+
+<pre><code>claude-code-sourcemap-yummy/
+├── README.md                  说明文件
+├── claude-code-2.1.88.tgz     从 npm 下载的官方发布包（压缩文件）
+├── extract-sources.js         50 行的还原脚本
+├── package/                   解压发布包后的内容（含 cli.js.map）
+└── restored-src/              ★重点：还原出来的源代码 1884 个文件
+    └── src/                   Claude Code 的真实项目结构</code></pre>
+
+<p>真正值得读的是 <code>restored-src/src/</code>。它的结构非常清晰，几乎就是一份"AI Agent 框架的标准目录"：</p>
+
+<table>
+  <tr><th>目录</th><th>用大白话说，它在做什么</th></tr>
+  <tr><td><code>main.tsx</code></td><td>程序入口。你在终端敲 <code>claude</code>，第一行代码就是从这里开始执行。</td></tr>
+  <tr><td><code>tools/</code></td><td><b>所有工具</b>的实现：读文件、改文件、跑 Bash、搜网页、问用户问题……共 43 个。</td></tr>
+  <tr><td><code>commands/</code></td><td><b>所有 / 斜杠命令</b>：<code>/commit</code>、<code>/review</code>、<code>/init</code>、<code>/help</code> 等等，共 101 个。</td></tr>
+  <tr><td><code>services/</code></td><td>对外打交道的"服务层"：调 Claude API、连 MCP 服务器、做分析、记忆抽取等。</td></tr>
+  <tr><td><code>hooks/</code></td><td>大量 React 自定义 hook：管理终端 UI 状态、键盘历史、剪贴板、订阅事件等。</td></tr>
+  <tr><td><code>components/</code></td><td>终端里那些彩色对话框、菜单、加载动画的 UI 组件。</td></tr>
+  <tr><td><code>context/</code></td><td>跨组件共享的全局状态（用 React Context 实现）。</td></tr>
+  <tr><td><code>coordinator/</code> &nbsp; <code>assistant/</code></td><td>多 Agent 协作模式 + 助手模式（叫 KAIROS）。是"主 Agent 派子 Agent"的核心。</td></tr>
+  <tr><td><code>plugins/</code> <code>skills/</code></td><td>插件系统、技能系统。让用户可以"自带工具"接进 Claude Code。</td></tr>
+  <tr><td><code>remote/</code></td><td>远程会话——支持你在网页/手机上继续本地开的会话。</td></tr>
+  <tr><td><code>buddy/</code> <code>voice/</code> <code>vim/</code></td><td>AI 伴侣 UI、语音交互、Vim 模式（小众但有趣）。</td></tr>
+  <tr><td><code>Tool.ts</code> <code>Task.ts</code> <code>QueryEngine.ts</code></td><td>三个最核心的"接口契约"文件。读懂它们等于拿到全局地图。</td></tr>
+</table>
+
+<h2 id="s4">四、什么叫 "harness"？为什么大家都在研究它？</h2>
+
+<p>"harness" 原意是给马套的"挽具"。在 AI 圈里，它指的是<b>把大模型"套住、用起来"的整套工程脚手架</b>。</p>
+
+<p>大模型本身能力是固定的，但"用得好不好"差别巨大。同一个 Claude，套上一个好的 harness，就能：</p>
+
+<ul>
+  <li><b>主动读文件</b>而不是靠你贴代码进去；</li>
+  <li><b>主动跑命令</b>来验证自己写的代码对不对；</li>
+  <li><b>规划长任务</b>，分解成小步骤一步步做；</li>
+  <li><b>该问就问</b>，遇到不确定的地方反过来询问用户；</li>
+  <li><b>派子 Agent</b>去做并行的、不需要主线程关心的小任务。</li>
+</ul>
+
+<div class="card tip">
+  <b>关键洞察：</b>当你用 Claude Code 时，"模型本身"和"harness"是一起在为你工作的。但模型是租的（调 API），<b>harness 才是 Anthropic 真正自己写、值钱的护城河</b>。所以读这个仓库，就是在读"业界最强 harness 之一"的实现。
+</div>
+
+<h2 id="s5">五、它能给你带来哪些启发</h2>
+
+<p>就算你不写代码，光读它的设计也能学到很多——下面我挑五条最重要的：</p>
+
+<h3>1) "工具"是 AI 长出手脚的方式</h3>
+<p>你会发现 <code>tools/</code> 下面每个工具都是一个独立的"小盒子"，盒子里告诉模型：</p>
+<ul>
+  <li>这个工具叫什么名字、做什么（写给模型读的描述）；</li>
+  <li>它接受哪些参数（用 JSON Schema 定义）；</li>
+  <li>调用前要不要问用户授权；</li>
+  <li>真正执行的代码长什么样。</li>
+</ul>
+<p>这个"统一接口 + 一堆插拔实现"的模式，是<b>所有现代 AI Agent 框架的标准做法</b>。看懂了它，你看 LangChain、Cursor、Cline、OpenAI Agents SDK 都会觉得熟悉。</p>
+
+<h3>2) "提示词"是写出来的，不是想出来的</h3>
+<p>你在 <code>tools/*/prompt</code>、<code>commands/</code>、<code>utils/systemPromptType.ts</code> 等地方会看到大量的<b>说明文字</b>。这些不是文档，是真的会被发给模型读的提示词。</p>
+<p>启发是：好的 AI 产品里，<b>提示词工程是一等公民</b>。每一句"该做什么、不该做什么"都是反复打磨过的。</p>
+
+<h3>3) 安全和权限是设计出来的，不是补丁打出来的</h3>
+<p>看 <code>utils/permissions/</code>、<code>hooks/useCanUseTool.tsx</code>、<code>hooks/toolPermission/</code>。Claude Code 在执行<b>任何</b>有副作用的动作（写文件、跑命令、调 API）前，都要先经过一道权限询问。这套"先问后做"的机制是结构化嵌进 harness 的，不是事后加的安全检查。</p>
+
+<h3>4) 终端也能做出"现代 UI"</h3>
+<p>很多人没意识到 Claude Code 的终端界面（彩色对话框、动画、可点选的列表）是用 React 的写法写的（通过 Ink 库）。这告诉你：<b>UI 的本质不是浏览器，而是一种声明式的描述方式</b>。React 的思想可以应用到任何渲染目标上。</p>
+
+<h3>5) 一个产品的"复杂度"集中在哪里？</h3>
+<p>统计上看：43 个工具 + 101 个命令 + 大量 hook 和服务。<b>真正的工程难点不在调一次模型 API，而在于：</b></p>
+<ul>
+  <li>怎么管理多轮对话状态？</li>
+  <li>怎么把工具结果裁剪到能塞进上下文？</li>
+  <li>怎么让多个 Agent 并行又不互相打架？</li>
+  <li>怎么记住会话之前的事（记忆系统、压缩）？</li>
+  <li>怎么让用户随时能取消、能撤回、能继续？</li>
+</ul>
+<p>这些"周边问题"占了仓库 90% 的代码量。<b>启发是：当你想做任何 AI 产品时，模型只是冰山一角，下面是大量的工程细节。</b></p>
+
+<h2 id="s6">六、想学 harness 设计思路？推荐这条学习路线</h2>
+
+<p>不要一上来就读代码——你会被 1884 个文件淹没。按下面这个顺序来，效率最高：</p>
+
+<div class="step"><div class="n">1</div><div class="body">
+  <b>先把 Claude Code 当作一个用户用上一周</b>
+  <p>在自己电脑装一份官方版用起来。一边用一边问自己："它现在到底在干什么？为什么它知道我项目结构？我打 / 出来的命令是从哪儿来的？"——<b>带着问题去读代码</b>，比硬啃源码效率高 10 倍。</p>
+</div></div>
+
+<div class="step"><div class="n">2</div><div class="body">
+  <b>补 3 个最少必要的前置概念</b>
+  <ul>
+    <li><b>JavaScript 基础</b>：变量、函数、Promise、async/await。MDN 教程过一遍即可。</li>
+    <li><b>大模型工具调用 (tool use)</b>：去读一遍 Anthropic 官方文档关于 tool use 的那一节，理解"模型输出 tool_use 块 → 程序执行 → 把结果塞回去"这个循环。<b>这是整个 harness 的心跳。</b></li>
+    <li><b>JSON Schema</b>：知道它就是"用 JSON 描述参数长什么样"的标准就够了。</li>
+  </ul>
+</div></div>
+
+<div class="step"><div class="n">3</div><div class="body">
+  <b>从三个文件开始读，不要超过这三个</b>
+  <ul>
+    <li><code>restored-src/src/Tool.ts</code> —— 工具的接口长什么样？</li>
+    <li><code>restored-src/src/Task.ts</code> —— 一个"任务"是什么数据结构？</li>
+    <li><code>restored-src/src/QueryEngine.ts</code> —— 主对话循环怎么跑？</li>
+  </ul>
+  <p>读这三个文件时<b>只看类型定义和函数签名</b>，不看实现。你会得到一张"骨架地图"。</p>
+</div></div>
+
+<div class="step"><div class="n">4</div><div class="body">
+  <b>挑一个最简单的工具读完整实现</b>
+  <p>建议从 <code>tools/FileReadTool/</code> 开始。它做的事很简单（读个文件），但已经包含了：参数 schema、权限检查、错误处理、进度上报、结果格式化、给模型看的描述。</p>
+  <p>读完后你就能回答："新写一个工具需要做哪些事？"</p>
+</div></div>
+
+<div class="step"><div class="n">5</div><div class="body">
+  <b>沿着"消息流"读一遍</b>
+  <p>从 <code>main.tsx</code> 入口 → 进入 <code>QueryEngine</code> 主循环 → 看它怎么调 <code>services/api/</code> 发请求给 Claude → 收到响应里有 <code>tool_use</code> 怎么分发到 <code>tools/</code> → 工具结果怎么拼回下一轮请求。</p>
+  <p>这一条线打通，你就理解了 harness 的"中枢神经"。</p>
+</div></div>
+
+<div class="step"><div class="n">6</div><div class="body">
+  <b>再单独研究三个高级主题（按兴趣选）</b>
+  <ul>
+    <li><b>多 Agent 协作</b>：<code>coordinator/</code>、<code>tools/AgentTool/</code>、<code>tools/TaskCreateTool/</code>。看主 Agent 怎么派子 Agent。</li>
+    <li><b>记忆与压缩</b>：<code>services/SessionMemory/</code>、<code>services/extractMemories/</code>、<code>services/compact/</code>。看长会话是怎么"不爆上下文"的。</li>
+    <li><b>权限模型</b>：<code>utils/permissions/</code>、<code>hooks/useCanUseTool.tsx</code>。看一个 AI 怎么做到"先问再做"。</li>
+  </ul>
+</div></div>
+
+<div class="step"><div class="n">7</div><div class="body">
+  <b>动手仿写一个迷你版</b>
+  <p>读再多不如自己写。目标：用 100~300 行 Python 或 TypeScript，实现一个最小 harness——能调 Claude API、支持两个工具（读文件 + 跑 bash）、能多轮对话。<b>当你写完这个 demo，再回头看 Claude Code 的源码，会突然变得一目了然。</b></p>
+</div></div>
+
+<blockquote>
+  小贴士：读源码的时候不要被"还原出来的格式"误导。Source map 还原的代码在变量名上是真的（因为 TypeScript 编译时保留了名字），但注释和文件组织可能跟官方内部仓库略有差异。看到不合理的地方，相信你的直觉，不一定是你看错了。
+</blockquote>
+
+<hr/>
+
+<h2 id="s7">七、给完全零基础读者的额外提示</h2>
+
+<ul>
+  <li><b>不要追求"全部读懂"。</b>1884 个文件就算资深工程师也读不完。能理解 5%，你就已经超过 99% 用 Claude Code 的人了。</li>
+  <li><b>把 IDE 用起来。</b>用 VS Code 打开 <code>restored-src/</code>，按住 <code>Cmd/Ctrl</code> 点函数名能直接跳到定义，比纯肉眼读高效得多。</li>
+  <li><b>遇到看不懂的代码，反过来问 Claude。</b>把那段代码发给 Claude 让它解释——这本身就是 harness 设计的初心：让 AI 帮你读 AI 的代码。</li>
+  <li><b>关注"接口"，不要被"实现"困住。</b>每读一个新模块先看它对外暴露的几个函数签名，再决定要不要深入。</li>
+  <li><b>做笔记。</b>哪怕只是给每个目录写一句话注释，三个月后你回头看仍然能用。</li>
+</ul>
+
+<div class="card tip">
+  <b>最后的结论：</b>这个仓库像一本被还原出来的"AI 工程实战教科书"。你不需要真的理解每一行代码，只要把它当作一个范本——观察"工业级 AI 产品长什么样"——就已经赢了。先用、再学概念、再读骨架、再读细节、最后动手仿写。这个顺序谁先走通，谁的成长就最快。
+</div>
+
+<footer>
+  本页是基于仓库 <code>README.md</code> 与 <code>restored-src/src/</code> 实际目录与文件统计生成的导览文档。<br/>
+  仓库版权见 README 声明：源码版权归 Anthropic，仅供研究学习。
+</footer>
+
+</div>
+</body>
+</html>
